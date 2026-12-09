@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rana GPS QR</title>
+</head>
+<body>
+  <h2>Rana GPS QR</h2>
+  <p>Share your location only if you agree.</p>
+
+  <button onclick="startGPS()">Start Sharing</button>
+  <button onclick="stopGPS()">Stop Sharing</button>
+
+  <p id="status">Location not started.</p>
+  <p id="map"></p>
+
+  <script>
+    let watchID = null;
+
+    function startGPS() {
+      if (!navigator.geolocation) {
+        document.getElementById("status").innerText =
+          "GPS is not supported.";
+        return;
+      }
+
+      watchID = navigator.geolocation.watchPosition(
+        function(position) {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+
+          document.getElementById("status").innerText =
+            "Latitude: " + lat + "\nLongitude: " + lon;
+
+          document.getElementById("map").innerHTML =
+            '<a target="_blank" href="https://maps.google.com/?q='
+            + lat + ',' + lon + '">Open Google Maps</a>';
+        },
+        function(error) {
+          document.getElementById("status").innerText =
+            "Location permission was not granted.";
+        }
+      );
+    }
+
+    function stopGPS() {
+      if (watchID !== null) {
+        navigator.geolocation.clearWatch(watchID);
+        watchID = null;
+      }
+      document.getElementById("status").innerText =
+        "Location sharing stopped.";
+      document.getElementById("map").innerHTML = "";
+    }
+  </script>
+</body>
+</html>
